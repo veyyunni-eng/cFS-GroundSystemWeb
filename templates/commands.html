@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Command System{% endblock %}
+
+{% block content %}
+<div class="command-content">
+    <div class="header-section">
+        <h2 class="page-title">Command System</h2>
+        <hr class="divider">
+    </div>
+
+    <div class="enable-tlm-section">
+        <h3>Enable Telemetry Output</h3>
+        <p class="info-text">Send this command first to start receiving telemetry from the spacecraft</p>
+        <div class="enable-tlm-form">
+            <div class="form-group-inline">
+                <label for="tlm-dest-ip">Destination IP:</label>
+                <input type="text" id="tlm-dest-ip" class="form-control" value="127.0.0.1" placeholder="127.0.0.1">
+                <button id="btn-enable-tlm" class="btn btn-primary btn-large-inline">Enable Telemetry</button>
+            </div>
+        </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="command-controls">
+        <div class="form-group">
+            <label for="cmd-spacecraft-select">Target Spacecraft:</label>
+            <select id="cmd-spacecraft-select" class="form-control">
+                <option value="">Select spacecraft...</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="cmd-address">IP Address:</label>
+            <input type="text" id="cmd-address" class="form-control" readonly>
+        </div>
+    </div>
+
+    <div class="command-builder">
+        <h3>Build Command</h3>
+        
+        <div class="form-group">
+            <label for="cmd-packet-id">Packet ID (hex):</label>
+            <input type="text" id="cmd-packet-id" class="form-control" placeholder="0x1801">
+        </div>
+
+        <div class="form-group">
+            <label for="cmd-function-code">Function Code:</label>
+            <input type="number" id="cmd-function-code" class="form-control" placeholder="0" min="0" max="255">
+        </div>
+
+        <div class="form-group">
+            <label for="cmd-data-payload">Data Payload (hex):</label>
+            <textarea id="cmd-data-payload" class="form-control" rows="3" placeholder="Enter hex bytes (e.g., 01 02 03 04)"></textarea>
+        </div>
+
+        <div class="button-group">
+            <button id="btn-send-command" class="btn btn-primary">Send Command</button>
+            <button id="btn-clear-command" class="btn btn-secondary">Clear</button>
+        </div>
+    </div>
+
+    <div class="command-history">
+        <h3>Command History</h3>
+        <div id="command-history-list" class="history-list">
+            <div class="no-data">No commands sent yet</div>
+        </div>
+    </div>
+
+    <div class="command-status">
+        <h3>Status</h3>
+        <div id="command-status-display" class="status-display">
+            <div class="status-message">Ready to send commands</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/commands.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}cFS Ground System - Main{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="header-section">
+        <h2 class="page-title">CFS Ground System</h2>
+        <hr class="divider">
+    </div>
+
+    <div class="control-panel">
+        <div class="settings-section">
+            <h3>Configuration</h3>
+            
+            <div class="form-group">
+                <label for="spacecraft-select">Selected IP Address:</label>
+                <select id="spacecraft-select" class="form-control">
+                    <option value="All">All</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="tlm-header-ver">Tlm header version:</label>
+                <select id="tlm-header-ver" class="form-control">
+                    <option value="1" selected>1</option>
+                    <option value="2">2</option>
+                    <option value="custom">Custom</option>
+                </select>
+                <input type="number" id="tlm-offset" class="form-control offset-input" value="4" disabled>
+                <span class="offset-label">Offset</span>
+            </div>
+
+            <div class="form-group">
+                <label for="cmd-header-ver">Cmd header version:</label>
+                <select id="cmd-header-ver" class="form-control">
+                    <option value="1" selected>1</option>
+                    <option value="2">2</option>
+                    <option value="custom">Custom</option>
+                </select>
+                <input type="number" id="cmd-offset-pri" class="form-control offset-input" value="0" disabled>
+                <input type="number" id="cmd-offset-sec" class="form-control offset-input" value="0" disabled>
+                <span class="offset-label">Primary / Secondary</span>
+            </div>
+        </div>
+
+        <div class="action-section">
+            <h3>System Controls</h3>
+            <div class="button-group">
+                <button id="btn-start-tlm" class="btn btn-primary btn-large">
+                    Start Telemetry System
+                </button>
+                <button id="btn-start-cmd" class="btn btn-primary btn-large">
+                    Start Command System
+                </button>
+            </div>
+        </div>
+
+        <div class="status-section">
+            <h3>System Status</h3>
+            <div class="status-info">
+                <div class="status-item">
+                    <span class="status-label">Routing Service:</span>
+                    <span id="routing-status" class="status-value status-disconnected">Connecting...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Detected Spacecraft:</span>
+                    <span id="spacecraft-count" class="status-value">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <p class="info-text">*Read Guide-GroundSystem.txt for help</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

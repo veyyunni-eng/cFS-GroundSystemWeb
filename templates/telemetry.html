@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Telemetry System{% endblock %}
+
+{% block content %}
+<div class="telemetry-content">
+    <div class="header-section">
+        <h2 class="page-title">Telemetry System</h2>
+        <hr class="divider">
+    </div>
+
+    <div class="telemetry-controls">
+        <div class="form-group">
+            <label for="tlm-spacecraft-select">Spacecraft:</label>
+            <select id="tlm-spacecraft-select" class="form-control">
+                <option value="All">All</option>
+            </select>
+        </div>
+        <button id="btn-clear-tlm" class="btn btn-secondary">Clear Display</button>
+    </div>
+
+    <div class="telemetry-stats">
+        <div class="stat-box">
+            <div class="stat-label">Packets Received:</div>
+            <div id="packet-count" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Last Packet ID:</div>
+            <div id="last-packet-id" class="stat-value">-</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Connection Status:</div>
+            <div id="tlm-connection-status" class="stat-value status-disconnected">Disconnected</div>
+        </div>
+    </div>
+
+    <div class="telemetry-display">
+        <h3>Telemetry Packets</h3>
+        <div id="telemetry-list" class="packet-list">
+            <div class="no-data">Waiting for telemetry data...</div>
+        </div>
+    </div>
+
+    <div class="telemetry-details">
+        <h3>Packet Details</h3>
+        <div id="packet-details" class="details-panel">
+            <div class="no-data">Select a packet to view details</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/telemetry.js') }}"></script>
+{% endblock %}
