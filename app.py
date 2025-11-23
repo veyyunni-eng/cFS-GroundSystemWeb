@@ -31,6 +31,7 @@ from flask import Flask, render_template, request, jsonify
 from flask_socketio import SocketIO, emit
 from routing_service import RoutingServiceWeb
 from cmd_util import CommandUtil
+from definition_loader import DefinitionLoader
 
 # Get the root directory
 ROOTDIR = Path(__file__).parent.absolute()
@@ -39,6 +40,9 @@ ROOTDIR = Path(__file__).parent.absolute()
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'cfs-ground-system-secret-key'
 socketio = SocketIO(app, cors_allowed_origins="*")
+
+# Initialize Definition Loader
+definition_loader = DefinitionLoader()
 
 # Global state
 routing_service = None
@@ -220,6 +224,45 @@ def send_command():
             'message': str(e),
             'packet': ''
         }), 400
+
+
+@app.route('/api/commands/pages')
+def get_command_pages():
+    """Get list of command pages"""
+    return jsonify(definition_loader.get_command_pages())
+
+
+@app.route('/api/commands/page/<def_file>')
+def get_command_page_definition(def_file):
+    """Get commands for a specific page"""
+    commands = definition_loader.get_command_definition(def_file)
+    if commands is None:
+        return jsonify({'error': 'Definition not found'}), 404
+    return jsonify(commands)
+
+
+@app.route('/api/commands/params/<param_key>')
+def get_command_parameters(param_key):
+    """Get parameters for a specific command"""
+    params = definition_loader.get_parameter_definition(param_key)
+    if params is None:
+        return jsonify({'error': 'Parameters not found'}), 404
+    return jsonify(params)
+
+
+@app.route('/api/telemetry/pages')
+def get_telemetry_pages():
+    """Get list of telemetry pages"""
+    return jsonify(definition_loader.get_telemetry_pages())
+
+
+@app.route('/api/telemetry/page/<def_file>')
+def get_telemetry_page_definition(def_file):
+    """Get definition for a specific telemetry page"""
+    fields = definition_loader.get_telemetry_definition(def_file)
+    if fields is None:
+        return jsonify({'error': 'Definition not found'}), 404
+    return jsonify(fields)
 
 
 def start_routing_service():

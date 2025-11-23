@@ -16,7 +16,28 @@
                 <option value="All">All</option>
             </select>
         </div>
+        <div class="form-group">
+            <label for="tlm-page-select">Telemetry Page:</label>
+            <select id="tlm-page-select" class="form-control">
+                <option value="">Raw Telemetry (All)</option>
+            </select>
+        </div>
         <button id="btn-clear-tlm" class="btn btn-secondary">Clear Display</button>
+    </div>
+
+    <div id="parsed-telemetry-container" style="display: none; margin-bottom: 20px;">
+        <h3>Parsed Telemetry</h3>
+        <table class="table table-striped" id="parsed-telemetry-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f2f2f2; text-align: left;">
+                    <th style="padding: 8px; border: 1px solid #ddd;">Description</th>
+                    <th style="padding: 8px; border: 1px solid #ddd;">Value</th>
+                    <th style="padding: 8px; border: 1px solid #ddd;">Raw</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
     </div>
 
     <div class="telemetry-stats">

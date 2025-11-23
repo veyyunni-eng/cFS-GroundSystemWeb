@@ -13,6 +13,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnClear = document.getElementById('btn-clear-command');
     const btnEnableTlm = document.getElementById('btn-enable-tlm');
     const tlmDestIp = document.getElementById('tlm-dest-ip');
+    const cmdPageSelect = document.getElementById('cmd-page-select');
+    const cmdSelect = document.getElementById('cmd-select');
+    const btnSendSystem = document.getElementById('btn-send-system-command');
 
     // Enable Telemetry button handler
     btnEnableTlm.addEventListener('click', () => {
@@ -42,8 +45,47 @@ document.addEventListener('DOMContentLoaded', () => {
         showStatus('Command form cleared', 'info');
     });
 
+    // Command Page selection handler
+    if (cmdPageSelect) {
+        cmdPageSelect.addEventListener('change', () => {
+            const selectedPage = cmdPageSelect.value;
+            if (selectedPage) {
+                loadCommandsForPage(selectedPage);
+            } else {
+                cmdSelect.innerHTML = '<option value="">Select command...</option>';
+                cmdSelect.disabled = true;
+                document.getElementById('cmd-params-container').innerHTML = '';
+                btnSendSystem.disabled = true;
+            }
+        });
+    }
+
+    // Command selection handler
+    if (cmdSelect) {
+        cmdSelect.addEventListener('change', () => {
+            const selectedCmdIndex = cmdSelect.value;
+            if (selectedCmdIndex !== "") {
+                const cmdData = JSON.parse(cmdSelect.options[cmdSelect.selectedIndex].dataset.cmd);
+                loadCommandParams(cmdData);
+                btnSendSystem.disabled = false;
+            } else {
+                document.getElementById('cmd-params-container').innerHTML = '';
+                btnSendSystem.disabled = true;
+            }
+        });
+    }
+
+    // Send System Command handler
+    if (btnSendSystem) {
+        btnSendSystem.addEventListener('click', () => {
+            sendSystemCommand();
+        });
+    }
+
     // Load spacecraft list
     loadSpacecraftList();
+    // Load command pages
+    loadCommandPages();
 });
 
 // Send Enable Telemetry command
@@ -143,68 +185,151 @@ async function loadSpacecraftList() {
     }
 }
 
-// Send command to spacecraft
-async function sendCommand() {
-    const spacecraftSelect = document.getElementById('cmd-spacecraft-select');
-    const addressInput = document.getElementById('cmd-address');
-    const packetIdInput = document.getElementById('cmd-packet-id');
-    const functionCodeInput = document.getElementById('cmd-function-code');
-    const dataPayloadInput = document.getElementById('cmd-data-payload');
+async function loadCommandPages() {
+    try {
+        const response = await fetch('/api/commands/pages');
+        const pages = await response.json();
+        const select = document.getElementById('cmd-page-select');
+        
+        if (!select) return;
 
-    // Validate inputs
+        pages.forEach(page => {
+            const option = document.createElement('option');
+            option.value = page.def_file;
+            option.textContent = page.description;
+            option.dataset.pktId = page.pkt_id;
+            option.dataset.endian = page.endian;
+            option.dataset.port = page.port;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Error loading command pages:', error);
+    }
+}
+
+async function loadCommandsForPage(defFile) {
+    try {
+        const response = await fetch(`/api/commands/page/${defFile}`);
+        const commands = await response.json();
+        const select = document.getElementById('cmd-select');
+        
+        select.innerHTML = '<option value="">Select command...</option>';
+        commands.forEach((cmd, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = `${cmd.name} (CC: ${cmd.code})`;
+            option.dataset.cmd = JSON.stringify(cmd);
+            select.appendChild(option);
+        });
+        select.disabled = false;
+    } catch (error) {
+        console.error('Error loading commands:', error);
+    }
+}
+
+async function loadCommandParams(cmdData) {
+    const container = document.getElementById('cmd-params-container');
+    container.innerHTML = '';
+    
+    if (!cmdData.param_key) {
+        container.innerHTML = '<p class="text-muted">No parameters required</p>';
+        return;
+    }
+
+    
+    const response = await fetch(`/api/commands/params/${cmdData.param_key}`);
+    let params = [];
+    if (response.ok) {
+        params = await response.json();
+    }
+    else {
+        container.innerHTML = '<p class="text-muted">No parameters required</p>';
+        return;
+    }
+
+    console.log('Response received for parameters:', response);
+    console.log('Loaded parameters:', params);
+
+    
+    if (params.length === 0) {
+        container.innerHTML = '<p class="text-muted">No parameters required</p>';
+        return;
+    }
+
+    try {
+
+        params.forEach((param, index) => {
+            const div = document.createElement('div');
+            div.className = 'form-group';
+            
+            const label = document.createElement('label');
+            label.textContent = `${param.name} (${param.type}):`;
+            div.appendChild(label);
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'form-control system-cmd-param';
+            input.dataset.type = param.type;
+            input.dataset.flag = param.flag;
+            input.dataset.stringLen = param.string_len;
+            input.placeholder = `Enter ${param.type}`;
+            div.appendChild(input);
+            
+            container.appendChild(div);
+        });
+    } catch (error) {
+        console.error('Error loading parameters:', error);
+        container.innerHTML = '<p class="text-danger">Error loading parameters</p>';
+    }
+}
+
+async function sendSystemCommand() {
+    const pageSelect = document.getElementById('cmd-page-select');
+    const cmdSelect = document.getElementById('cmd-select');
+    const addressInput = document.getElementById('cmd-address');
+    
     if (!addressInput.value) {
         showStatus('Please select a target spacecraft', 'error');
         return;
     }
 
-    if (!packetIdInput.value) {
-        showStatus('Please enter a packet ID', 'error');
-        return;
-    }
-
-    if (!functionCodeInput.value && functionCodeInput.value !== '0') {
-        showStatus('Please enter a function code', 'error');
-        return;
-    }
-
-    // Parse function code
-    const functionCode = parseInt(functionCodeInput.value);
-    if (isNaN(functionCode) || functionCode < 0 || functionCode > 255) {
-        showStatus('Function code must be between 0 and 255', 'error');
-        return;
-    }
-
-    // Parse data payload (convert hex to parameter format)
-    let parameters = '';
-    if (dataPayloadInput.value.trim()) {
-        try {
-            const hexString = dataPayloadInput.value.trim().replace(/\s+/g, '');
-            if (hexString.length % 2 !== 0) {
-                throw new Error('Hex string must have even length');
-            }
-            // For now, treat as raw hex bytes - would need more sophisticated parsing
-            // for proper parameter handling
-            parameters = hexString;
-        } catch (error) {
-            showStatus('Invalid data payload format (use hex bytes, e.g., 01 02 03)', 'error');
+    const pageOption = pageSelect.options[pageSelect.selectedIndex];
+    const cmdData = JSON.parse(cmdSelect.options[cmdSelect.selectedIndex].dataset.cmd);
+    
+    // Collect parameters
+    const paramInputs = document.querySelectorAll('.system-cmd-param');
+    let parameters = [];
+    
+    for (const input of paramInputs) {
+        const value = input.value.trim();
+        if (!value) {
+            showStatus(`Missing value for parameter`, 'error');
             return;
         }
+        
+        // Format parameter string for cmdUtil
+        // e.g. --byte=123 or --string=16:Hello
+        let paramStr = `${input.dataset.flag}=`;
+        if (input.dataset.flag === '--string') {
+            paramStr += `${input.dataset.stringLen}:${value}`;
+        } else {
+            paramStr += value;
+        }
+        parameters.push(paramStr);
     }
 
-    showStatus('Sending command...', 'info');
+    showStatus('Sending system command...', 'info');
 
     try {
-        // Build command object
         const command = {
             host: addressInput.value,
-            port: 1234,
-            endian: 'LE',
-            pkt_id: packetIdInput.value,
-            cmd_code: functionCode,
-            parameters: parameters
+            port: parseInt(pageOption.dataset.port) || 1234,
+            endian: pageOption.dataset.endian || 'LE',
+            pkt_id: pageOption.dataset.pktId,
+            cmd_code: parseInt(cmdData.code),
+            parameters: parameters.join(' ')
         };
 
-        // Send command via API
         const response = await fetch('/api/command/send', {
             method: 'POST',
             headers: {
@@ -217,24 +342,20 @@ async function sendCommand() {
 
         if (result.status === 'success') {
             showStatus(`Command sent successfully: ${result.message}`, 'success');
-            
-            // Add to history
-            const historyEntry = {
+            addToHistory({
                 timestamp: new Date(),
                 target_ip: addressInput.value,
-                packet_id: packetIdInput.value,
-                function_code: functionCode,
-                data: parameters ? [parameters] : [],
+                packet_id: command.pkt_id,
+                function_code: command.cmd_code,
+                data: parameters,
+                description: cmdData.name,
                 packet_hex: result.packet
-            };
-            addToHistory(historyEntry);
+            });
         } else {
             showStatus(`Failed to send command: ${result.message}`, 'error');
         }
-
     } catch (error) {
         showStatus(`Error sending command: ${error.message}`, 'error');
-        console.error('Error:', error);
     }
 }
 

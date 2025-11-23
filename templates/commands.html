@@ -36,8 +36,32 @@
         </div>
     </div>
 
+    <div class="system-commands">
+        <h3>System Commands</h3>
+        <div class="form-group">
+            <label for="cmd-page-select">Command Page:</label>
+            <select id="cmd-page-select" class="form-control">
+                <option value="">Select page...</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="cmd-select">Command:</label>
+            <select id="cmd-select" class="form-control" disabled>
+                <option value="">Select command...</option>
+            </select>
+        </div>
+        <div id="cmd-params-container">
+            <!-- Parameters will be generated here -->
+        </div>
+        <div class="button-group">
+            <button id="btn-send-system-command" class="btn btn-primary" disabled>Send System Command</button>
+        </div>
+    </div>
+
+    <hr class="divider">
+
     <div class="command-builder">
-        <h3>Build Command</h3>
+        <h3>Custom Command Builder</h3>
         
         <div class="form-group">
             <label for="cmd-packet-id">Packet ID (hex):</label>
