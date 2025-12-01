@@ -460,6 +460,76 @@ textarea.form-control {
     border-left-color: var(--danger-color);
 }
 
+/* Telemetry Table Styles */
+.telemetry-table-container {
+    overflow-x: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    background: white;
+}
+
+.telemetry-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.telemetry-table thead {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.telemetry-table th,
+.telemetry-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.telemetry-table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.telemetry-table tbody tr {
+    transition: background-color 0.2s;
+}
+
+.telemetry-table tbody tr:hover {
+    background-color: rgba(0, 102, 204, 0.05);
+    cursor: pointer;
+}
+
+.telemetry-table tbody tr:last-of-type td {
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.spacecraft-header {
+    background-color: var(--light-bg);
+    padding: 1rem;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    margin-bottom: 0;
+    color: var(--primary-dark);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+.spacecraft-header::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: var(--success-color);
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
 /* Utility */
 .no-data {
     padding: 2rem;

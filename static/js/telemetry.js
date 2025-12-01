@@ -2,6 +2,8 @@
 
 let packetCount = 0;
 let telemetryPackets = [];
+let telemetrySummary = {};
+let packetDefinitions = {};
 let selectedSpacecraft = 'All';
 let currentTlmDef = null;
 let currentTlmPage = null;
@@ -50,9 +52,10 @@ document.addEventListener('DOMContentLoaded', () => {
     btnClear.addEventListener('click', () => {
         packetCount = 0;
         telemetryPackets = [];
+        telemetrySummary = {};
         packetCountElem.textContent = '0';
         lastPacketIdElem.textContent = '-';
-        telemetryList.innerHTML = '<div class="no-data">Waiting for telemetry data...</div>';
+        updateTelemetryDisplay();
         document.getElementById('packet-details').innerHTML = '<div class="no-data">Select a packet to view details</div>';
     });
 
@@ -94,6 +97,8 @@ async function loadTelemetryPages() {
         const pages = await response.json();
         const select = document.getElementById('tlm-page-select');
         
+        packetDefinitions = {};
+
         if (!select) return;
 
         pages.forEach(page => {
@@ -102,6 +107,11 @@ async function loadTelemetryPages() {
             option.textContent = `${page.description} (${page.pkt_id})`;
             option.dataset.pktId = page.pkt_id;
             select.appendChild(option);
+
+            const pktIdInt = parseInt(page.pkt_id, 16);
+            if (!isNaN(pktIdInt)) {
+                packetDefinitions[pktIdInt] = page.description;
+            }
         });
     } catch (error) {
         console.error('Error loading telemetry pages:', error);
@@ -132,8 +142,25 @@ function handleTelemetryPacket(packet) {
         return;
     }
 
+    // Update summary
+    if (!telemetrySummary[packet.spacecraft]) {
+        telemetrySummary[packet.spacecraft] = {};
+    }
+    
+    const pktIdInt = parseInt(packet.packet_id, 16);
+    
+    if (!telemetrySummary[packet.spacecraft][pktIdInt]) {
+        telemetrySummary[packet.spacecraft][pktIdInt] = {
+            count: 0,
+            lastPacket: null
+        };
+    }
+    
+    telemetrySummary[packet.spacecraft][pktIdInt].count++;
+    telemetrySummary[packet.spacecraft][pktIdInt].lastPacket = packet;
+
     // If a page is selected and matches this packet, parse it
-    if (currentTlmPage && parseInt(packet.packet_id, 16) === currentTlmPage.pktId) {
+    if (currentTlmPage && pktIdInt === currentTlmPage.pktId) {
         if (currentTlmDef && currentTlmDef.length > 0) {
             parseTelemetryPacket(packet, currentTlmDef);
         } else if (currentTlmPage.defFile === 'null') {
@@ -165,28 +192,67 @@ function handleTelemetryPacket(packet) {
 function updateTelemetryDisplay() {
     const telemetryList = document.getElementById('telemetry-list');
     
-    if (telemetryPackets.length === 0) {
+    const spacecrafts = Object.keys(telemetrySummary).sort();
+    
+    if (spacecrafts.length === 0) {
         telemetryList.innerHTML = '<div class="no-data">Waiting for telemetry data...</div>';
         return;
     }
+    
+    telemetryList.innerHTML = '';
 
-    telemetryList.innerHTML = telemetryPackets.map((packet, index) => `
-        <div class="packet-item" onclick="showPacketDetails(${index})">
-            <div class="packet-header">
-                <span><strong>ID:</strong> ${packet.packet_id}</span>
-                <span><strong>Spacecraft:</strong> ${packet.spacecraft}</span>
-                <span><strong>Time:</strong> ${cfsCommon.formatTimestamp(packet.timestamp)}</span>
-            </div>
-            <div class="packet-data">
-                ${packet.data.substring(0, 48)}${packet.data.length > 48 ? '...' : ''}
-            </div>
-        </div>
-    `).join('');
+    spacecrafts.forEach(sc => {
+        const scContainer = document.createElement('div');
+        scContainer.className = 'spacecraft-section mb-4';
+        
+        const header = document.createElement('div');
+        header.className = 'spacecraft-header';
+        header.textContent = sc;
+        scContainer.appendChild(header);
+        
+        const tableContainer = document.createElement('div');
+        tableContainer.className = 'telemetry-table-container';
+
+        const table = document.createElement('table');
+        table.className = 'telemetry-table';
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Packet ID</th>
+                    <th>Description</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+        
+        const tbody = table.querySelector('tbody');
+        const packets = telemetrySummary[sc];
+        
+        Object.keys(packets).map(Number).sort((a,b) => a - b).forEach(pktId => {
+            const info = packets[pktId];
+            const row = document.createElement('tr');
+            row.onclick = () => showPacketDetails(info.lastPacket);
+            
+            const pktIdHex = '0x' + pktId.toString(16).toUpperCase().padStart(4, '0');
+            const desc = packetDefinitions[pktId] || 'Unknown Packet';
+            
+            row.innerHTML = `
+                <td>${pktIdHex}</td>
+                <td>${desc}</td>
+                <td>${info.count}</td>
+            `;
+            tbody.appendChild(row);
+        });
+        
+        tableContainer.appendChild(table);
+        scContainer.appendChild(tableContainer);
+        telemetryList.appendChild(scContainer);
+    });
 }
 
 // Show detailed packet information
-function showPacketDetails(index) {
-    const packet = telemetryPackets[index];
+function showPacketDetails(packet) {
     const detailsPanel = document.getElementById('packet-details');
     
     const formattedData = cfsCommon.formatHexString(packet.data);
