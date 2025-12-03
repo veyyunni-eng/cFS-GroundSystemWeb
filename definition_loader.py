@@ -6,7 +6,9 @@ import re
 # Paths to the original Ground System files
 GROUND_SYSTEM_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../cFS/tools/cFS-GroundSystem'))
 CMD_GUI_ROOT = os.path.join(GROUND_SYSTEM_ROOT, 'Subsystems/cmdGui')
-TLM_GUI_ROOT = os.path.join(GROUND_SYSTEM_ROOT, 'Subsystems/tlmGUI')
+GROUND_SYSTEM_ROOT1 = os.path.abspath(os.path.join(os.path.dirname(__file__), ''))
+
+TLM_GUI_ROOT = os.path.join(GROUND_SYSTEM_ROOT1, 'tlmGUI')
 
 class DefinitionLoader:
     def __init__(self):

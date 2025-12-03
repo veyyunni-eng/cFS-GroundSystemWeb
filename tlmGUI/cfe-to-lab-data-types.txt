@@ -1,0 +1,33 @@
+ 
+# cfe-to-lab-data-types.txt
+# 
+# This file should have the following comma delimited fields:
+#   1. Data item description
+#   2. Offset of data item in packet
+#   3. Length of data item
+#   4. Python data type of item ( using python struct library )
+#   5. Display type of item ( Currently Dec, Hex, Str, Enm ) 
+#   6. Display string for enumerated value 0 ( or NULL if none ) 
+#   7. Display string for enumerated value 1 ( or NULL if none ) 
+#   8. Display string for enumerated value 2 ( or NULL if none ) 
+#   9. Display string for enumerated value 3 ( or NULL if none ) 
+# 
+#  Note(1): A line that begins with # is a comment
+#  Note(2): Remove any blank lines from the end of the file
+#
+Synch,            12,  2,  H, Dec, NULL,        NULL,        NULL,       NULL
+bl1,              14,  1,  B, Dec, NULL,        NULL,        NULL,       NULL
+bl2,              15,  1,  B, Dec, NULL,        NULL,        NULL,       NULL
+b1,               16,  1,  i, Dec, NULL,        NULL,        NULL,       NULL
+b2,               17,  1,  i, Dec, NULL,        NULL,        NULL,       NULL
+b3,               18,  1,  i, Dec, NULL,        NULL,        NULL,       NULL
+b4,               19,  1,  i, Dec, NULL,        NULL,        NULL,       NULL
+w1,               20,  2,  h, Dec, NULL,        NULL,        NULL,       NULL
+w2,               22,  2,  h, Dec, NULL,        NULL,        NULL,       NULL
+dw1,              24,  4,  i, Dec, NULL,        NULL,        NULL,       NULL
+dw2,              28,  4,  i, Dec, NULL,        NULL,        NULL,       NULL
+f1,               20,  4,  f, Hex, NULL,        NULL,        NULL,       NULL
+f2,               22,  4,  f, Hex, NULL,        NULL,        NULL,       NULL
+df1,              24,  8,  d, Hex, NULL,        NULL,        NULL,       NULL
+df2,              28,  8,  d, Hex, NULL,        NULL,        NULL,       NULL
+str,              28,  10, s, Str, NULL,        NULL,        NULL,       NULL
